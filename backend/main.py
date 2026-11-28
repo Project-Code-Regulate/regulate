@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from database import get_db, init_db
@@ -97,3 +97,16 @@ def submit_checkin(checkin: CheckInInput, db=Depends(get_db)):
 
     db.commit()
     return {"entry_id": entry_id, "status": "created"}
+
+@app.delete("/journal/{entry_id}")
+def delete_journal_entry(entry_id: int, db=Depends(get_db)):
+    cursor = db.execute(
+        "DELETE FROM entries WHERE entry_id = ? AND user_id = ?",
+        (entry_id, TEMP_USER_ID)
+    )
+    db.commit()
+
+    if cursor.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Journal entry not found")
+
+    return {"entry_id": entry_id, "status": "deleted"}
