@@ -1,20 +1,25 @@
 from contextlib import asynccontextmanager
-from fastapi import Depends
-from database import get_db
-from fastapi import FastAPI
 from datetime import datetime, timedelta, timezone
-from database import init_db
 
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from database import get_db, init_db
+
+TEMP_USER_ID = 1
+
+class CheckInInput(BaseModel):
+    mood_score: int = Field(ge=0, le=100)
+    stress_score: int = Field(ge=0, le=100)
+    journal_text: str = ""
+    tags: list[str] = Field(default_factory=list)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
     yield
 
-TEMP_USER_ID = 1
-
 app = FastAPI(lifespan=lifespan)
-
 
 @app.get("/health")
 def health_check():
@@ -49,7 +54,6 @@ def get_journal_entries(db=Depends(get_db)):
 
     return entries
 
-
 @app.get("/tags")
 def get_tags(db=Depends(get_db)):
     rows = db.execute(
@@ -62,7 +66,6 @@ def get_tags(db=Depends(get_db)):
         (TEMP_USER_ID,),
     ).fetchall()
     return [dict(row) for row in rows]
-
 
 @app.get("/charts/trends")
 def get_chart_trends(
@@ -120,3 +123,55 @@ def get_chart_trends(
         entries.append(entry)
 
     return entries
+  
+@app.post("/checkin", status_code=201)
+def submit_checkin(checkin: CheckInInput, db=Depends(get_db)):
+    cursor = db.execute(
+        """
+        INSERT INTO entries (user_id, mood_score, stress_score, journal_text)
+        VALUES (?, ?, ?, ?)
+        """,
+        (
+            TEMP_USER_ID,
+            checkin.mood_score,
+            checkin.stress_score,
+            checkin.journal_text,
+        ),
+    )
+    entry_id = cursor.lastrowid
+
+    for tag_name in checkin.tags:
+        tag_name = tag_name.strip()
+        if not tag_name:
+            continue
+
+        db.execute(
+            "INSERT OR IGNORE INTO tags (user_id, name) VALUES (?, ?)",
+            (TEMP_USER_ID, tag_name),
+        )
+        tag = db.execute(
+            "SELECT tag_id FROM tags WHERE user_id = ? AND name = ?",
+            (TEMP_USER_ID, tag_name),
+        ).fetchone()
+
+        db.execute(
+            "INSERT OR IGNORE INTO entry_tags (entry_id, tag_id) VALUES (?, ?)",
+            (entry_id, tag["tag_id"]),
+        )
+
+    db.commit()
+    return {"entry_id": entry_id, "status": "created"}
+
+@app.delete("/journal/{entry_id}")
+def delete_journal_entry(entry_id: int, db=Depends(get_db)):
+    cursor = db.execute(
+        "DELETE FROM entries WHERE entry_id = ? AND user_id = ?",
+        (entry_id, TEMP_USER_ID),
+    )
+
+    if cursor.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Journal entry not found")
+    
+    db.commit()
+
+    return {"entry_id": entry_id, "status": "deleted"}
