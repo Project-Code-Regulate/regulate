@@ -5,23 +5,68 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Regulate</title>
     <link rel="stylesheet" href="../css/template.css">
+    <link rel="stylesheet" href="../css/charts.css">
 </head>
 <body>
     <!-- Navigation -->
     <nav>
         <a href="index.html"><button>Home</button></a>
         <a href="checkin.html"><button>Check-In</button></a>
-         <a href="exercises.html"><button>Guided Exercises</button></a>
+        <a href="exercises.html"><button>Guided Exercises</button></a>
         <a href="journal.html"><button>Journal</button></a>
         <a href="charts.html"><button class="active">Charts</button></a>
         <a href="emotions.html"><button>Emotions</button></a>
     </nav>
-    <div class="container">   
+    <div class="container">
         <h2>Charts</h2>
 
-        <canvas id="moodChart"></canvas>
+        <div class="charts-row">
+            <!-- Happiness chart and sorting -->
+            <section class="chart-panel" data-metric="mood_score" data-title="Happiness">
+                <div class="chart-box">
+                    <canvas></canvas>
+                    <p class="empty-msg" hidden>No check-ins in this range.</p>
+                </div>
+                <div class="sort-controls">
+                    <label for="mood-tags">Sort by tag</label>
+                    <select id="mood-tags">
+                        <option value="">Select...</option>
+                        <option>Excited</option>
+                        <option>Anxious</option>
+                    </select>
+                    <label for="mood-date">Sort by date</label>
+                    <select id="mood-date">
+                        <option value="">Select...</option>
+                        <option>Oldest</option>
+                        <option>Most Recent</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Stress chart and sorting -->
+            <section class="chart-panel" data-metric="stress_score" data-title="Stress">
+                <div class="chart-box">
+                    <canvas></canvas>
+                    <p class="empty-msg" hidden>No check-ins in this range.</p>
+                </div>
+                <div class="sort-controls">
+                    <label for="stress-tags">Sort by tag</label>
+                    <select id="stress-tags">
+                        <option value="">Select...</option>
+                        <option>Excited</option>
+                        <option>Anxious</option>
+                    </select>
+                    <label for="stress-date">Sort by date</label>
+                    <select id="stress-date">
+                        <option value="">Select...</option>
+                        <option>Oldest</option>
+                        <option>Most Recent</option>
+                    </select>
+                </div>
+            </section>
+        </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="../js/charts.js"></script>
 </body>
 </html>
