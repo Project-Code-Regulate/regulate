@@ -1,66 +1,39 @@
-iframe {
-    border: none;
-    border-radius: 10px;
-}
-
-p {
-    text-align: center;
-}
-
-label {
-    font-size: 25px;
-    font-weight: bold;
-    color: var(--blue);
-}
-
-ul {
-    width: 45vw;
-    padding: 20px;
+/* Two chart panels side by side; they stack on narrow screens */
+.charts-row {
     display: flex;
-    gap: 4vw;
-
-    overflow-x: scroll;
-    scroll-snap-type: x mandatory;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 60px;
+    width: 100%;
 }
 
-ul::-webkit-scrollbar {
-    display: none;
-}
-
-li {
-    border-radius: 10px;
-    list-style-type: none;
-    padding: 20px;
-
+/* One chart with its sort controls to the right */
+.chart-panel {
     display: flex;
-    flex: 0 0 90%;
-    flex-direction: column;
-    scroll-snap-align: center;
     gap: 20px;
-
-    justify-content: center;
-    align-items: center;
-    background-color: var(--light-blue);
-    border: 2px solid var(--blue);
+    align-items: flex-start;
+    flex-wrap: wrap;
 }
 
-.dots {
+.chart-box {
+    position: relative;
+    width: 420px;
+    max-width: 90vw;
+    height: 380px;
+}
+
+.empty-msg {
+    position: absolute;
+    inset: 0;
     display: flex;
-    gap: 8px;
+    align-items: center;
     justify-content: center;
-    margin-top: 10px;
+    color: grey;
 }
 
-.dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    border: none;
-    background-color: var(--light-blue);
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-.dot.active {
-    background-color: var(--blue);
+/* Same look as the Journal page's sort controls */
+.sort-controls {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 16px;
 }
