@@ -26,16 +26,31 @@ def health_check():
     return {"status": "ok"}
 
 @app.get("/journal")
-def get_journal_entries(db=Depends(get_db)):
-    entry_rows = db.execute(
-        """
-        SELECT entry_id, mood_score, stress_score, journal_text, created_at
-        FROM entries
-        WHERE user_id = ?
-        ORDER BY created_at DESC, entry_id DESC
-        """,
-        (TEMP_USER_ID,),
-    ).fetchall()
+def get_journal_entries(tag: str | None = None, db=Depends(get_db)):
+    if not tag:
+        entry_rows = db.execute(
+            """
+            SELECT entry_id, mood_score, stress_score, journal_text, created_at
+            FROM entries
+            WHERE user_id = ?
+            ORDER BY created_at DESC, entry_id DESC
+            """,
+            (TEMP_USER_ID,),
+        ).fetchall()
+    else:
+        entry_rows = db.execute(
+            """
+            SELECT entry_id, mood_score, stress_score, journal_text, created_at
+            FROM entries
+            WHERE user_id = ? AND entry_id IN (
+                SELECT entry_tags.entry_id
+                FROM entry_tags
+                JOIN tags ON tags.tag_id = entry_tags.tag_id
+                WHERE tags.name = ?)
+            ORDER BY created_at DESC, entry_id DESC
+            """,
+            (TEMP_USER_ID, tag),
+        ).fetchall()
 
     entries = []
     for row in entry_rows:
